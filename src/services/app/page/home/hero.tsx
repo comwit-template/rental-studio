@@ -1,0 +1,71 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { clock, type Minute } from '@/lib/booking'
+import { lightRange, nearestLight, sortLights, type Hall, type Studio } from '@/lib/studio'
+import { focusRing } from '@/lib/interaction'
+import { cn } from '@/lib/utils'
+import { container, floorAt, LightStage, Ruler } from '@/services/app/_components'
+
+/** 처음 열면 눈금이 첫 빛에서 두 번째 빛까지 천천히 간다. 손을 대면 바로 멈춘다. */
+function useMorning(from: Minute, to: Minute) {
+  const [at, setAt] = useState(from)
+  const [touched, setTouched] = useState(false)
+  useEffect(() => {
+    if (touched) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setAt(to)
+    let frame = 0
+    let start: number | null = null
+    const step = (now: number) => {
+      start ??= now + 700
+      const part = Math.min(1, Math.max(0, (now - start) / 2600))
+      setAt(from + (to - from) * (1 - (1 - part) ** 3))
+      if (part < 1) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [from, to, touched])
+  const move = (next: Minute) => {
+    setTouched(true)
+    setAt(next)
+  }
+  return [at, move] as const
+}
+
+/**
+ * 사진이 화면 위와 양옆 끝까지 닿고, 바닥이 그대로 눈금 자리로 이어진다.
+ * 이름은 눈금 끝에 작게 두고, 눈금을 옮기면 사진과 바닥 색이 그 시각의 빛으로 바뀐다.
+ */
+export function Hero({ studio, hall }: { studio: Studio; hall: Hall }) {
+  const { from, to } = lightRange(hall)
+  const [at, setAt] = useMorning(from, sortLights(hall.lights)[1]?.at ?? from)
+  const shown = Math.round(at / 10) * 10
+  const { style, dark } = floorAt(hall.lights, at)
+  const { step } = studio.booking
+  return (
+    <section style={style} data-dark={dark} className={cn('flex flex-col bg-(--floor-m) transition-colors duration-slow md:bg-(--floor) [@media(min-width:1024px)_and_(min-aspect-ratio:4/3)]:min-h-svh', dark ? 'bg-linear-to-b from-transparent from-50% to-black/30 text-white' : 'text-[#17181a]')}>
+      <LightStage lights={hall.lights} at={at} alt={`${hall.name}. ${hall.line}`} eager className="melt" />
+      <div className={cn(container, 'flex-1 pb-8 md:-mt-2 md:flex md:flex-col md:pb-10')}>
+        <div className="grid gap-x-10 gap-y-10 md:grid-cols-[auto_1fr] md:items-start">
+          <div className="flex items-end justify-between md:block">
+            <h1 className="wide text-[1.75rem] leading-7 tracking-[0.01em] md:text-[2rem]">{studio.name}<span className="sr-only"> {studio.koreanName}</span></h1>
+            <p aria-hidden="true" className="wide text-[1.75rem] leading-7 md:hidden">{clock(shown)}</p>
+          </div>
+          <Ruler from={from} to={to} at={shown} onChange={setAt} label="빛을 볼 시각" />
+        </div>
+        <div className="mt-1 grid gap-x-10 gap-y-5 md:mt-3 md:grid-cols-[auto_1fr_auto] md:items-end">
+          <p aria-hidden="true" className="wide text-[clamp(4rem,7vw,7.5rem)] leading-[0.82] tracking-[-0.045em] max-md:hidden md:w-[3.05em]">{clock(shown)}</p>
+          <div className="md:pb-1">
+            <p className="text-title-md font-normal text-pretty md:text-title-lg">{studio.hero.title}</p>
+            <p aria-live="polite" className="mt-1 text-body opacity-85">{nearestLight(hall.lights, shown).text}</p>
+          </div>
+          <Link href={`/reserve?hall=${hall.slug}&at=${clock(Math.round(shown / step) * step)}`} className={cn('flex h-13 items-center justify-center px-8 text-body font-medium transition-colors', dark ? 'bg-white text-[#17181a]' : 'bg-[#17181a] text-white', focusRing)}>
+            {clock(Math.round(shown / step) * step)}부터 예약
+          </Link>
+        </div>
+        <p className="mt-5 text-caption opacity-85 md:mt-auto md:pt-6">{studio.lightNote}</p>
+      </div>
+    </section>
+  )
+}

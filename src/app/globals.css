@@ -2,18 +2,48 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 플라토 테마. 흰색, 옅은 회색, 먹색뿐이다. 색은 사진의 빛이 맡는다.
+   아래 값을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #f7f7f7; /* 흰 바닥 */
+  --canvas-raised: #ffffff;
+  --canvas-overlay: #ffffff;
+  --surface-subtle: #efeff0;
+  --fill: #e6e6e8;
+  --fill-strong: #d9dadc;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #17181a; /* 먹 */
+  --ink-soft: #46484c;
+  --ink-muted: #696b70;
+  --ink-subtle: #8d8f94;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #dedfe1;
+  --line-strong: #aeb0b4;
+
+  --brand: #17181a;
+  --brand-strong: #34363a;
+  --brand-ink: #17181a;
+  --brand-surface: #e9e9eb;
+
+  --display-font: var(--font-sans);
+  --text-scale: 1.04;
+  /* 모서리는 모두 곧다. */
+  --radius: 0px;
+  --card-radius: 0px;
+  --pill-radius: 0px;
+}
+
+@theme inline {
+  /* 로고 글자, 시각, 영어 이름에 쓰는 넓고 가는 산세리프. 한글은 프리텐다드로 넘어간다. */
+  --font-wide: "Mona Sans Variable", var(--font-sans);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +53,48 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* 폭을 가장 넓게, 획은 가늘게. 숫자 폭을 맞추면 1과 0의 모양이 달라져 맞추지 않는다. */
+  .wide {
+    font-family: var(--font-wide);
+    font-stretch: 125%;
+    font-variant-numeric: normal;
+    font-weight: 250;
+  }
+  /* 첫 화면: 사진 아래의 바닥이 화면 바탕으로 이어진다. */
+  .melt {
+    mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  }
+  /* 이미 찬 시간. 가는 빗금 */
+  .hatch {
+    background: repeating-linear-gradient(135deg, var(--line-strong) 0 1px, transparent 1px 5px);
+  }
+  .rise {
+    animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation-duration: 1ms;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
