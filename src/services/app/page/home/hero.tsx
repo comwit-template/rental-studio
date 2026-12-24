@@ -34,6 +34,13 @@ function useMorning(from: Minute, to: Minute) {
 }
 
 /**
+ * 낮은 화면에서는 이름, 시각, 눈금을 사진의 빈 바닥 위로 끌어올려 아래 탭에 가리지 않게 한다. 사진은 줄이지 않는다.
+ * 모자란 높이 = 사진 + 이름부터 눈금까지(휴대폰은 탭 60px 포함) − 화면. 의자 발에 닿기 전에 멈추고, 넉넉한 화면에서는 0이다.
+ */
+const lift =
+  'mt-[calc(-1*clamp(0px,125vw+196px+env(safe-area-inset-bottom)-100svh,37vw))] md:mt-[calc(-8px-clamp(0px,42.86vw+149px-100svh,8vw))]'
+
+/**
  * 사진이 화면 위와 양옆 끝까지 닿고, 바닥이 그대로 눈금 자리로 이어진다.
  * 이름은 눈금 끝에 작게 두고, 눈금을 옮기면 사진과 바닥 색이 그 시각의 빛으로 바뀐다.
  */
@@ -46,7 +53,7 @@ export function Hero({ studio, hall }: { studio: Studio; hall: Hall }) {
   return (
     <section style={style} data-dark={dark} className={cn('flex flex-col bg-(--floor-m) transition-colors duration-slow md:bg-(--floor) [@media(min-width:1024px)_and_(min-aspect-ratio:4/3)]:min-h-svh', dark ? 'bg-linear-to-b from-transparent from-50% to-black/30 text-white' : 'text-[#17181a]')}>
       <LightStage lights={hall.lights} at={at} alt={`${hall.name}. ${hall.line}`} eager className="melt" />
-      <div className={cn(container, 'flex-1 pb-8 md:-mt-2 md:flex md:flex-col md:pb-10')}>
+      <div className={cn(container, lift, 'relative flex-1 pb-8 md:flex md:flex-col md:pb-10')}>
         <div className="grid gap-x-10 gap-y-10 md:grid-cols-[auto_1fr] md:items-start">
           <div className="flex items-end justify-between md:block">
             <h1 className="wide text-[1.75rem] leading-7 tracking-[0.01em] md:text-[2rem]">{studio.name}<span className="sr-only"> {studio.koreanName}</span></h1>
