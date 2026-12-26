@@ -23,17 +23,17 @@ export default function PricePage() {
           <li key={hall.id} className="grid gap-x-10 gap-y-3 border-b border-border py-7 md:grid-cols-[1fr_auto_auto] md:items-end md:py-10">
             <div>
               <h2 className="text-title-lg font-normal">{hall.name}</h2>
-              <p className="mt-1 text-body text-pretty text-soft-foreground">{lengthLabel(hall.minMinutes)}부터. {hall.basePeople}명을 넘으면 한 명마다 한 시간에 {won(hall.extraPrice)}</p>
+              <p className="mt-1 text-body text-pretty text-soft-foreground">최소 {lengthLabel(hall.minMinutes)} · 기본 {hall.basePeople}명 · 최대 {hall.maxPeople}명<br />기준 인원 초과 시 1인당 시간당 {won(hall.extraPrice)} 추가</p>
             </div>
-            <Hourly name="평일 한 시간" amount={hall.price} />
-            <Hourly name="주말 한 시간" amount={hall.weekendPrice} />
+            <Hourly name="평일 시간당" amount={hall.price} />
+            <Hourly name="주말 시간당" amount={hall.weekendPrice} />
           </li>
         ))}
       </ul>
       <Calculator studio={info} halls={halls} />
       <div className="grid gap-14 pt-24 md:grid-cols-3 md:gap-12 md:pt-40">
         <section>
-          <h2 className={sectionTitle}>장비</h2>
+          <h2 className={sectionTitle}>장비 대여료</h2>
           <dl className="mt-5 border-t border-foreground text-body">
             {info.gear.map(({ id, name, price, per }) => (
               <div key={id} className="flex justify-between gap-4 border-b border-border py-3"><dt>{name}</dt><dd className="text-right tabular-nums">{won(price)}<span className="ml-2 inline-block w-14 text-label text-muted-foreground">{PER[per]}</span></dd></div>
@@ -41,12 +41,12 @@ export default function PricePage() {
           </dl>
         </section>
         <section>
-          <h2 className={sectionTitle}>여는 시간</h2>
+          <h2 className={sectionTitle}>운영 시간</h2>
           <HoursTable hours={info.hours} className="mt-5" />
-          <p className="mt-4 text-label text-pretty text-muted-foreground">앞뒤 예약 사이에는 준비와 정리로 {lengthLabel(info.booking.before + info.booking.after)}을 비워요. 이 시간은 요금에 들어가지 않아요.</p>
+          <p className="mt-4 text-label text-pretty text-muted-foreground">예약 사이에 준비와 정리 시간 {lengthLabel(info.booking.before + info.booking.after)}을 둡니다. 이 시간에는 요금을 받지 않습니다.</p>
         </section>
         <section>
-          <h2 className={sectionTitle}>취소하면</h2>
+          <h2 className={sectionTitle}>취소 및 환불</h2>
           <dl className="mt-5 border-t border-foreground text-body">
             {info.refunds.map(({ when, back }) => <div key={when} className="flex justify-between gap-4 border-b border-border py-3.5"><dt className="text-soft-foreground">{when}</dt><dd className="text-right">{back}</dd></div>)}
           </dl>
@@ -78,7 +78,8 @@ function Calculator({ studio, halls }: { studio: Studio; halls: Hall[] }) {
   return (
     <section className="grid gap-10 pt-24 md:grid-cols-2 md:gap-20 md:pt-40">
       <div>
-        <h2 className={sectionTitle}>얼마쯤 들까요?</h2>
+        <h2 className={sectionTitle}>예상 대관료</h2>
+        <p className="mt-2 text-label text-muted-foreground">장비 대여료는 별도입니다. 실제 요금은 선택한 날짜와 이용 시간에 따라 달라집니다.</p>
         <HallTabs halls={halls} value={hall.id} onChange={setHall} className="mt-6" />
         <div className="mt-7 flex flex-wrap gap-4">
           <SegmentedControl aria-label="요일" size="md" options={[{ value: 'week', label: '평일' }, { value: 'end', label: '주말' }]} value={weekend ? 'end' : 'week'} onValueChange={(value) => setWeekend(value === 'end')} className="h-12 rounded-none" />
@@ -88,7 +89,7 @@ function Calculator({ studio, halls }: { studio: Studio; halls: Hall[] }) {
       </div>
       <div>
         <QuoteLines lines={lines} total={total} />
-        <Button asChild className="mt-7 h-13 w-full text-body font-medium"><Link href={`/reserve?hall=${hall.slug}&len=${minutes}&people=${crew}`}>이대로 날짜 고르기</Link></Button>
+        <Button asChild className="mt-7 h-13 w-full text-body font-medium"><Link href={`/reserve?hall=${hall.slug}&len=${minutes}&people=${crew}`}>예약 날짜 선택</Link></Button>
       </div>
     </section>
   )

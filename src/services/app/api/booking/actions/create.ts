@@ -21,7 +21,7 @@ const _create: BookingAPI['create'] = (request) =>
       resourceRepository.findRates([hallId]),
       questionRepository.findAll(),
     ])
-    if (!resource?.active || resource.unit !== 'time') throw new ActionError('지금은 빌려주지 않는 홀이에요. 다시 골라 주세요.')
+    if (!resource?.active || resource.unit !== 'time') throw new ActionError('현재 빌려주지 않는 홀입니다. 다른 홀을 선택해 주세요.')
     const hall = presentHall(resource, rates.get(hallId)!)
     const wrong = orderProblem(hall, studio.gear, studio.booking.unit, { minutes, people, gear })
     if (wrong) throw new ActionError(wrong)
@@ -42,7 +42,7 @@ const _create: BookingAPI['create'] = (request) =>
       bookingRepository.countSince(since),
     ])
     if (samePhone >= PER_PHONE || all >= PER_SITE)
-      throw new ActionError('지금은 신청을 더 받을 수 없어요. 전화로 문의해 주세요.')
+      throw new ActionError('현재 추가 신청이 어렵습니다. 전화로 문의해 주세요.')
 
     // 위에서 비었는지 본 것은 안내를 위해서다. 겹침은 여기서 표의 기본 키가 막는다.
     const [from, to] = occupiedSpan(start, minutes, studio.booking)
@@ -59,7 +59,7 @@ const _create: BookingAPI['create'] = (request) =>
       lines: JSON.stringify(price.lines),
       total: price.total,
     })
-    if (!id) throw new ActionError('방금 다른 분이 같은 시간을 예약했어요. 다른 시각을 골라 주세요.')
+    if (!id) throw new ActionError('방금 다른 분이 먼저 신청한 시간입니다. 다른 시작 시간을 선택해 주세요.')
     return presentBooking((await bookingRepository.findById(id))!)
   })
 

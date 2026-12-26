@@ -4,7 +4,7 @@ export const siteConfig = {
   /** 로고 글자. 관리자와 없는 화면에서 쓴다. 사이트의 이름은 스튜디오 정보를 따른다. */
   wordmark: "PLATEAU",
   title: "플라토 PLATEAU | 자연광 촬영 스튜디오 대여",
-  description: "시각마다 달라지는 빛을 먼저 보고 예약하는 촬영 스튜디오. 시간과 인원을 고르고 장비를 더하면 총액이 바로 나와요.",
+  description: "촬영 스튜디오의 시간대별 채광과 대관 일정을 비교하고 장비 대여료를 포함한 총액을 확인할 수 있습니다.",
   /** 1200×630, public/og.png */
   ogImage: "/og.png",
   locale: "ko_KR",

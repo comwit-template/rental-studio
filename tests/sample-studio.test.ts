@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { sampleFiles } from '../scripts/seed/studio'
 import { addDays, longestFrom, occupiedSpan } from '@/lib/booking'
 import {
-  DAY_NOTE, hallSchema, lightMix, nearestLight, questionSchema, quote, rentDays, rentLengths, rentStarts, sheetOf, sortLights, startsByLight, studioSchema, type RentPick,
+  DAY_NOTE, closestStart, lightStarts, hallSchema, lightMix, nearestLight, questionSchema, quote, rentDays, rentLengths, rentStarts, sheetOf, sortLights, startsByLight, studioSchema, type RentPick,
 } from '@/lib/studio'
 import { sampleBooking, sampleCalendar, sampleStudioApi, sampleData } from '@/lib/sample-studio'
 import { SETUP_PROMPT } from '@/lib/setup-prompt'
@@ -52,6 +52,15 @@ describe('시각별 빛', () => {
     expect(lightMix(lights, a.at - 60)).toEqual({ under: a, over: null, mix: 0 })
     expect(lightMix(lights, lights.at(-1)!.at + 60)).toEqual({ under: lights.at(-1), over: null, mix: 0 })
     expect(nearestLight(lights, b.at - 10)).toEqual(b)
+  })
+  it('저녁 7시 채광을 볼 때 홀별 최소 대관 시간과 실제 남은 자리를 반영한다', async () => {
+    const { halls: [a, b] } = await sampleStudioApi.find()
+    const calendar = sampleCalendar(openings[0])
+    expect(closestStart(lightStarts(studio, a, calendar), 19 * 60)).toBe(18 * 60)
+    expect(closestStart(lightStarts(studio, b, calendar), 19 * 60)).toBe(19 * 60)
+    for (const day of calendar.halls[a.id]) day.busy.push([18 * 60, 21 * 60])
+    expect(closestStart(lightStarts(studio, a, calendar), 19 * 60)).toBeLessThan(15 * 60)
+    expect(closestStart([], 19 * 60)).toBeNull()
   })
   it('시작 시각을 하나도 빠뜨리지 않고 빛 아래로 나눈다', () => {
     const starts = Array.from({ length: 48 }, (_, index) => index * 30)

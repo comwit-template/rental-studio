@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { CheckIcon, CopyIcon, ExternalLinkIcon, PhoneIcon } from '@comwit/ui/icons'
 import { Button } from '@/lib/components/ui/button'
+import { sampleSite } from '@/lib/site-mode'
 import { toast } from '@/lib/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { container, HoursTable, pageTitle, Photo, sectionTitle } from '@/services/app/_components'
@@ -24,7 +25,7 @@ export default function Location() {
             {location.mapUrl ? (
               <Button asChild variant="outline" className="h-12 px-5"><Link href={location.mapUrl} prefetch={false} target="_blank" rel="noreferrer"><ExternalLinkIcon /> 지도에서 열기</Link></Button>
             ) : null}
-            <Button asChild variant="outline" className="h-12 px-5"><a href={`tel:${contact.phone}`}><PhoneIcon /> {contact.phone}</a></Button>
+            {!sampleSite ? <Button asChild variant="outline" className="h-12 px-5"><a href={`tel:${contact.phone}`}><PhoneIcon /> {contact.phone}</a></Button> : null}
           </p>
           <Guides rows={location.guides} className="mt-10" />
         </div>
@@ -32,11 +33,11 @@ export default function Location() {
       </div>
       <div className="grid gap-14 pt-20 md:grid-cols-12 md:gap-10 md:pt-32">
         <section className="md:col-span-5">
-          <h2 className={sectionTitle}>여는 시간</h2>
+          <h2 className={sectionTitle}>운영 시간</h2>
           <HoursTable hours={hours} className="mt-5" />
         </section>
         <section className="md:col-span-7">
-          <h2 className={sectionTitle}>쓰시기 전에</h2>
+          <h2 className={sectionTitle}>이용 안내</h2>
           <Guides rows={guides} className="mt-5" />
         </section>
       </div>
@@ -66,12 +67,12 @@ function CopyButton({ text }: { text: string }) {
       onClick={() =>
         navigator.clipboard.writeText(text).then(
           () => setCopied(true),
-          () => toast.error('복사하지 못했어요. 주소를 길게 눌러 주세요.'),
+          () => toast.error('주소를 복사할 수 없습니다. 주소를 길게 눌러 주세요.'),
         )
       }
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? '복사했어요' : '주소 복사'}
+      {copied ? '주소 복사 완료' : '주소 복사'}
     </Button>
   )
 }

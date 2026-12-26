@@ -10,16 +10,18 @@ import { container, pageTitle, QuoteLines } from '@/services/app/_components'
 import { useBooking } from '@/services/app/state/booking'
 
 const HEADS: Record<Booking['status'], { title: string; text: string }> = {
-  requested: { title: '신청이 들어갔어요', text: '스튜디오에서 확인하고 있어요. 확정하면 적어 주신 번호로 입금 방법과 함께 알려 드려요.' },
-  confirmed: { title: '예약이 확정됐어요', text: '예약한 시각 10분 전부터 들어오실 수 있어요.' },
-  cancelled: { title: '취소한 예약이에요', text: '다른 날이 필요하면 다시 골라 주세요.' },
-  done: { title: '이용을 마쳤어요', text: '두고 가신 물건이 있으면 전화로 알려 주세요.' },
+  requested: { title: '예약 신청을 접수했습니다', text: '스튜디오에서 일정을 확인한 뒤 입력하신 번호로 확정 여부와 입금 방법을 안내합니다.' },
+  confirmed: { title: '예약을 확정했습니다', text: '대관 시작 10분 전부터 입장할 수 있습니다.' },
+  cancelled: { title: '예약 취소', text: '다른 일정으로 다시 신청할 수 있습니다.' },
+  done: { title: '이용 완료', text: '두고 가신 물건이 있으면 전화로 알려 주세요.' },
 }
 
 /** 예약한 시각의 빛을 맨 위에 보여 준다. */
 export function BookingCard({ booking: item, studio, hall }: { booking: Booking; studio: Studio; hall?: Hall }) {
   const booking = useBooking((state) => ({ busy: state.busy, actions: state.actions }))
-  const head = HEADS[item.status]
+  const head = sampleSite
+    ? { title: item.status === 'cancelled' ? '저장한 신청을 취소했습니다' : '이 브라우저에만 저장했습니다', text: '스튜디오에 신청서를 보내지 않았습니다. 실제 예약이나 결제 내역은 없습니다.' }
+    : HEADS[item.status]
   const live = item.status === 'requested' || item.status === 'confirmed'
   const light = hall ? nearestLight(hall.lights, item.start) : null
   const rows = [
@@ -28,8 +30,8 @@ export function BookingCard({ booking: item, studio, hall }: { booking: Booking;
     ['인원', `${item.people}명`],
     ['예약자', `${item.name} · ${item.phone}`],
     ...item.answers.map(({ label, value }) => [label, value]),
-    ...(item.memo ? [['미리 한 말', item.memo]] : []),
-    ['오시는 곳', studio.location.address],
+    ...(item.memo ? [['요청 사항', item.memo]] : []),
+    ['스튜디오 주소', studio.location.address],
   ]
   return (
     <div className="pb-24 md:pb-36">
@@ -45,7 +47,6 @@ export function BookingCard({ booking: item, studio, hall }: { booking: Booking;
           <p className="mt-2 text-body text-pretty text-soft-foreground">{head.text}</p>
           <p className={cn('mt-9 text-title-lg font-normal', item.status === 'cancelled' && 'text-muted-foreground')}>{dayLabel(item.day)}, {lengthLabel(item.minutes)}</p>
           <p className={cn('wide mt-2 text-[2rem] leading-none tracking-[-0.03em] md:text-[3.5rem]', item.status === 'cancelled' && 'text-muted-foreground line-through decoration-1')}>{clock(item.start)} – {clock(item.start + item.minutes)}</p>
-          {sampleSite ? <p className="mt-7 bg-primary-surface px-4 py-3 text-label text-primary-surface-foreground">견본이라 실제로는 접수되지 않았어요. 이 브라우저에만 남아 있어요.</p> : null}
           <dl className="mt-8 border-t border-foreground">
             {rows.map(([name, value]) => (
               <div key={name} className="grid gap-0.5 border-b border-border py-3.5 sm:grid-cols-[11rem_1fr] sm:gap-6">
@@ -57,15 +58,15 @@ export function BookingCard({ booking: item, studio, hall }: { booking: Booking;
           <div className="mt-7 flex flex-wrap gap-2">
             <Button type="button" variant="outline" className="h-12 px-5" onClick={() => booking.actions.show(null)}>다른 예약 찾기</Button>
             {item.status === 'requested' ? (
-              <Button type="button" variant="ghost" className="h-12 px-5 text-destructive" disabled={booking.busy} onClick={() => booking.actions.cancel(item).then(() => window.scrollTo({ top: 0, behavior: 'smooth' }))}>신청 취소</Button>
+              <Button type="button" variant="ghost" className="h-12 px-5 text-destructive" disabled={booking.busy} onClick={() => booking.actions.cancel(item).then(() => window.scrollTo({ top: 0, behavior: 'smooth' }))}>{sampleSite ? '저장한 신청 취소' : '신청 취소'}</Button>
             ) : null}
-            {live ? null : <Button asChild className="h-12 px-5"><Link href="/reserve">다시 예약하기</Link></Button>}
+            {live ? null : <Button asChild className="h-12 px-5"><Link href="/reserve">예약 일정 보기</Link></Button>}
           </div>
-          {item.status === 'confirmed' ? <p className="mt-4 text-label text-muted-foreground">시각을 바꾸거나 취소하려면 <a href={`tel:${studio.contact.phone}`} className="tabular-nums underline underline-offset-4">{studio.contact.phone}</a>로 전화해 주세요.</p> : null}
+          {!sampleSite && item.status === 'confirmed' ? <p className="mt-4 text-label text-muted-foreground">대관 일정을 바꾸거나 취소하려면 <a href={`tel:${studio.contact.phone}`} className="tabular-nums underline underline-offset-4">{studio.contact.phone}</a>로 전화해 주세요.</p> : null}
         </div>
         <aside className="self-start">
           <QuoteLines lines={item.lines} total={item.total} />
-          <h2 className="mt-12 text-title-md font-medium">쓰시기 전에</h2>
+          <h2 className="mt-12 text-title-md font-medium">이용 안내</h2>
           <dl className="mt-3 border-t border-border">
             {studio.guides.map(({ title, text }) => (
               <div key={title} className="border-b border-border py-4"><dt className="text-body font-medium">{title}</dt><dd className="mt-1 text-body-sm text-pretty text-soft-foreground">{text}</dd></div>

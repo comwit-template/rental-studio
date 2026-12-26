@@ -19,7 +19,7 @@ export function HoursTable({ hours, className }: { hours: OpeningHours; classNam
       {hourRows(hours.week).map(({ days, hour }) => (
         <div key={days} className="flex justify-between gap-4 border-b border-border py-3.5">
           <dt className="text-soft-foreground">{days}</dt>
-          <dd className="text-right tabular-nums">{hour.open ? `${clockLabel(hour.opensAt)} – ${clockLabel(hour.closesAt)}` : '쉬어요'}</dd>
+          <dd className="text-right tabular-nums">{hour.open ? `${clockLabel(hour.opensAt)} – ${clockLabel(hour.closesAt)}` : '휴무'}</dd>
         </div>
       ))}
     </dl>

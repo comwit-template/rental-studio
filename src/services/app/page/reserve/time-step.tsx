@@ -16,22 +16,22 @@ export function TimeStep({ studio, halls, draft }: { studio: Studio; halls: Hall
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <h1 className={pageTitle}>언제 찍으세요?</h1>
+        <h1 className={pageTitle}>대관 일정</h1>
         <HallTabs halls={halls} value={hall.id} onChange={({ slug }) => go({ hall: slug })} />
       </div>
       <div className="-mx-5 mt-6 sm:-mx-10 lg:mx-0">
         <img src={light.image.url} width={light.image.width} height={light.image.height} alt={`${hall.name}, ${clockLabel(light.at)}의 빛`} className="block aspect-[21/9] w-full bg-secondary object-cover" />
       </div>
-      <p className="mt-3 flex flex-wrap justify-between gap-x-6 text-label text-muted-foreground"><span>{clockLabel(light.at)}의 빛. {light.text}</span><span className="tabular-nums">한 시간 {won(day && isWeekend(day) ? hall.weekendPrice : hall.price)}</span></p>
+      <p className="mt-3 flex flex-wrap justify-between gap-x-6 text-label text-muted-foreground"><span>{clockLabel(light.at)} 채광 · {light.text}</span><span className="tabular-nums">최소 {lengthLabel(hall.minMinutes)} · {day && isWeekend(day) ? '주말' : '평일'} 시간당 {won(day && isWeekend(day) ? hall.weekendPrice : hall.price)}</span></p>
 
       <div className="mt-10 grid gap-10 xl:grid-cols-[1fr_1.15fr] xl:gap-14">
         {days ? <RentCalendar key={hall.id} days={days} value={day} onChange={(next) => go({ day: next })} /> : <Skeleton className="h-[26rem] w-full" />}
         <div aria-live="polite" id="times" className="scroll-mt-24">
           {day ? (
             <>
-              <h2 className="flex min-h-11 items-center text-title-md font-medium">{dayLabel(day)}, 몇 시부터 쓰세요?</h2>
-              {asked ? null : <p className="mb-2 text-label text-muted-foreground">{start === null ? '가장 가까운 빈 날이에요.' : `${clockLabel(start)}가 비어 있는 가장 가까운 날이에요.`} 달력에서 바꿀 수 있어요.</p>}
-              {wanted !== null && start === null ? <p className="mb-2 text-label text-destructive">{clockLabel(wanted)}는 이날 비어 있지 않아요. 가까운 시각을 골라 주세요.</p> : null}
+              <h2 className="flex min-h-11 items-center text-title-md font-medium">{dayLabel(day)} 대관 시작 시간</h2>
+              {asked ? null : <p className="mb-2 text-label text-muted-foreground">{start === null ? '예약 가능한 가장 가까운 날짜입니다.' : `${clock(start)}에 시작할 수 있는 가장 가까운 날짜입니다.`}</p>}
+              {wanted !== null && start === null ? <p className="mb-2 text-label text-destructive">이날은 {clock(wanted)}에 시작할 수 없습니다. 다른 시간이나 날짜를 선택해 주세요.</p> : null}
               <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
                 {startsByLight(hall.lights, starts).map(({ light: item, starts: list }) => (
                   <li key={item.at} className={cn(!list.length && 'opacity-45')}>
@@ -47,7 +47,7 @@ export function TimeStep({ studio, halls, draft }: { studio: Studio; halls: Hall
                           )
                         })}
                       </div>
-                    ) : <p className="mt-2 text-label text-muted-foreground">{clock(item.at)} 자리 없음</p>}
+                    ) : <p className="mt-2 text-label text-muted-foreground">{clock(item.at)} 시작 불가</p>}
                   </li>
                 ))}
               </ul>
@@ -55,8 +55,8 @@ export function TimeStep({ studio, halls, draft }: { studio: Studio; halls: Hall
           ) : (
             <p className="text-body text-muted-foreground xl:pt-3">
               {askedDay && askedDay.state !== 'open'
-                ? `${dayLabel(askedDay.day)}은 ${askedDay.state === 'away' ? `${hall.name}에 ${lengthLabel(hall.minMinutes)} 넘게 빈 시간이 없어요` : askedDay.state === 'closed' ? '쉬는 날이에요' : `${DAY_NOTE[askedDay.state]}이에요`}. 다른 날을 골라 주세요.`
-                : '날짜를 고르면 빈 시각이 나와요.'}
+                ? `${dayLabel(askedDay.day)} · ${askedDay.state === 'away' ? `${hall.name}에 ${lengthLabel(hall.minMinutes)} 이상 빈 시간이 없습니다` : askedDay.state === 'closed' ? '휴무일입니다' : `${DAY_NOTE[askedDay.state]}입니다`}. 다른 날짜를 선택해 주세요.`
+                : '달력에서 예약 가능한 날짜를 선택해 주세요.'}
             </p>
           )}
         </div>
@@ -81,8 +81,8 @@ function Length({ studio, draft, range }: { studio: Studio; draft: Draft; range:
       </div>
       <Ruler from={range.from} to={range.to} busy={sheet!.busy} picked={[start!, end]} className="mt-8" />
       <p className="text-label text-pretty text-muted-foreground">
-        검은 띠가 고른 시간이고 빗금은 찬 시간이에요. {hall.name}은 {lengthLabel(hall.minMinutes)}부터 {lengthLabel(studio.booking.unit)}씩 늘릴 수 있어요.
-        {at === lengths.length - 1 && minutes < hall.maxMinutes ? ' 바로 뒤에 다음 예약이 있거나 닫는 시각이라 더 늘릴 수 없어요.' : ''}
+        {hall.name} 최소 대관 시간은 {lengthLabel(hall.minMinutes)}입니다. {lengthLabel(studio.booking.unit)} 단위로 연장할 수 있습니다. 검은색은 선택한 시간, 빗금은 예약 불가 시간입니다.
+        {at === lengths.length - 1 && minutes < hall.maxMinutes ? ' 다음 예약이나 마감 시간 때문에 더 연장할 수 없습니다.' : ''}
       </p>
     </section>
   )

@@ -17,7 +17,7 @@ export function LastLight({ studio, hall }: { studio: Studio; hall: Hall }) {
         <p className={cn(container, 'wide text-right text-[3.5rem] leading-none tracking-[-0.04em] md:text-[7rem]')}>{clock(light.at)}</p>
         <div className={cn(container, 'flex flex-wrap items-end justify-between gap-5')}>
           <p className="text-title-md font-normal md:text-title-lg">{studio.hero.text}</p>
-          <Link href="/reserve" className={cn('flex h-13 items-center bg-white px-8 text-body font-medium text-[#17181a]', focusRing)}>날짜 고르기</Link>
+          <Link href="/reserve" className={cn('flex h-13 items-center bg-white px-8 text-body font-medium text-[#17181a]', focusRing)}>예약 가능 일정 보기</Link>
         </div>
       </div>
     </section>

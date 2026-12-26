@@ -19,7 +19,7 @@ export default function Halls() {
       {halls.map((hall, index) => <HallSection key={hall.id} studio={info} hall={hall} first={index === 0} />)}
       {info.places.length ? (
         <section className={cn(container, 'pt-24 md:pt-40')}>
-          <h2 className={sectionTitle}>함께 쓰는 곳</h2>
+          <h2 className={sectionTitle}>공용 시설</h2>
           <ul className="mt-7 grid gap-10 md:mt-12 md:grid-cols-2">
             {info.places.map(({ name, text, image }) => (
               <li key={name}>
@@ -40,10 +40,10 @@ function HallSection({ studio, hall, first }: { studio: Studio; hall: Hall; firs
   const [at, setAt] = useState(() => sortLights(hall.lights)[Math.floor(hall.lights.length / 2)].at)
   const range = openRange(studio)
   const rows = [
-    ['한 시간', `평일 ${won(hall.price)}, 주말 ${won(hall.weekendPrice)}`],
+    ['시간당 요금', `평일 ${won(hall.price)}, 주말 ${won(hall.weekendPrice)}`],
     ['최소 이용 시간', lengthLabel(hall.minMinutes)],
     ['인원', `${hall.basePeople}명까지 기본, 최대 ${hall.maxPeople}명`],
-    ['여는 때', `${workDays(studio, hall.week)}, ${clock(range.from)} – ${clock(range.to)}`],
+    ['운영 시간', `${workDays(studio, hall.week)}, ${clock(range.from)} – ${clock(range.to)}`],
     ...hall.specs.map(({ name, value }) => [name, value]),
   ]
   return (
@@ -62,7 +62,7 @@ function HallSection({ studio, hall, first }: { studio: Studio; hall: Hall; firs
             <h2 className={pageTitle}>{hall.name}</h2>
             <p className="mt-2 text-title-md font-normal">{hall.line}</p>
             <p className="mt-5 max-w-md text-body text-pretty text-soft-foreground">{hall.text}</p>
-            <Button asChild className="mt-7 h-13 px-8 text-body font-medium"><Link href={`/reserve?hall=${hall.slug}`}>{hall.name} 예약</Link></Button>
+            <Button asChild className="mt-7 h-13 px-8 text-body font-medium"><Link href={`/reserve?hall=${hall.slug}`}>{hall.name} 예약 일정 보기</Link></Button>
           </div>
           <dl className="border-t border-foreground md:col-span-6 md:col-start-7">
             {rows.map(([name, value]) => (
@@ -73,7 +73,7 @@ function HallSection({ studio, hall, first }: { studio: Studio; hall: Hall; firs
             ))}
             {hall.included.length ? (
               <div className="flex justify-between gap-6 border-b border-border py-3.5 text-body">
-                <dt className="shrink-0 text-muted-foreground">들어 있는 것</dt>
+                <dt className="shrink-0 text-muted-foreground">기본 제공</dt>
                 <dd className="text-right text-pretty">{hall.included.join(', ')}</dd>
               </div>
             ) : null}

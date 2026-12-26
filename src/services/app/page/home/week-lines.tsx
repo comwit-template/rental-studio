@@ -20,8 +20,8 @@ export function WeekLines({ studio, halls }: { studio: Studio; halls: Hall[] }) 
   return (
     <section className={cn(container, 'pt-24 md:pt-40')}>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <h2 className={sectionTitle}>이번 주에 빈 시간</h2>
-        <p className="text-label text-muted-foreground">가는 선이 비어 있는 시간, 굵은 선이 찬 시간이에요.</p>
+        <h2 className={sectionTitle}>오늘부터 7일간 예약 현황</h2>
+        <p className="text-label text-muted-foreground">굵은 선은 예약과 준비·정리 시간입니다.</p>
       </div>
       <div aria-hidden="true" className="mt-8 grid grid-cols-[3.5rem_1fr_3rem] gap-4 text-caption text-muted-foreground md:grid-cols-[7rem_1fr_4rem] md:gap-8">
         <span />

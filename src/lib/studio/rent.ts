@@ -34,6 +34,16 @@ export function rentStarts(studio: Studio, hall: Hall, calendar: RentCalendar, d
   return sheet ? startsOn(sheet, minutes ?? hall.minMinutes, studio.booking, calendar.now) : []
 }
 
+/** 채광 사진에서 안내할 수 있는 시작 시간만 날짜 전체에서 모은다. */
+export function lightStarts(studio: Studio, hall: Hall, calendar: RentCalendar): Minute[] {
+  const starts = (calendar.halls[hall.id] ?? []).flatMap((sheet) => startsOn(sheet, hall.minMinutes, studio.booking, calendar.now))
+  return [...new Set(starts)].sort((a, b) => a - b)
+}
+
+export function closestStart(starts: Minute[], at: Minute): Minute | null {
+  return starts.length ? starts.reduce((best, start) => Math.abs(start - at) < Math.abs(best - at) ? start : best) : null
+}
+
 /** 그 시각부터 고를 수 있는 이용 시간. 최소에서 단위만큼 늘리다가 다음 예약, 닫는 시각, 최대 시간에서 멈춘다. */
 export function rentLengths(studio: Studio, hall: Hall, sheet: DaySheet | undefined, start: Minute | null): number[] {
   const most = Math.min(hall.maxMinutes, sheet && start !== null ? longestFrom(sheet, start, studio.booking) : hall.maxMinutes)

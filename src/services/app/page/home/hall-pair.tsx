@@ -11,7 +11,7 @@ import { container, Photo, sectionTitle } from '@/services/app/_components'
 export function HallPair({ halls }: { halls: Hall[] }) {
   return (
     <section className="pt-20 md:pt-36">
-      <h2 className={cn(container, sectionTitle)}>같은 날, 다른 두 방</h2>
+      <h2 className={cn(container, sectionTitle)}>홀별 채광과 대관료</h2>
       <ul className="mt-7 grid gap-10 md:mt-12 md:grid-cols-2 md:gap-1">
         {halls.map((hall) => {
           const lights = sortLights(hall.lights)
@@ -24,7 +24,7 @@ export function HallPair({ halls }: { halls: Hall[] }) {
                   <p className="text-title-lg font-normal underline-offset-8 group-hover:underline">{hall.name}</p>
                   <p className="text-title-lg font-normal tabular-nums">{won(hall.price)}</p>
                   <p className="text-body text-soft-foreground">{hall.line}</p>
-                  <p className="text-right text-body text-muted-foreground tabular-nums">한 시간, {lengthLabel(hall.minMinutes)}부터</p>
+                  <p className="text-right text-body text-muted-foreground tabular-nums">평일 시간당 · 최소 {lengthLabel(hall.minMinutes)}</p>
                 </div>
               </Link>
             </li>

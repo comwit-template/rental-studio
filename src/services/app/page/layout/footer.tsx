@@ -23,7 +23,7 @@ export function Footer({ studio }: { studio: Studio }) {
         <address className="space-y-1.5 text-label text-soft-foreground not-italic">
           <p>{studio.koreanName} · {location.address}</p>
           <p className="flex flex-wrap gap-x-4">
-            <a href={`tel:${contact.phone}`} className="tabular-nums underline-offset-4 hover:underline">{contact.phone}</a>
+            {!sampleSite ? <a href={`tel:${contact.phone}`} className="tabular-nums underline-offset-4 hover:underline">{contact.phone}</a> : null}
             {contact.email ? <span>{contact.email}</span> : null}
           </p>
           {facts.length ? <p>{facts.join(' · ')}</p> : null}
@@ -35,7 +35,6 @@ export function Footer({ studio }: { studio: Studio }) {
             ))}
           </ul>
         </nav>
-        {sampleSite ? <p className="text-caption text-muted-foreground md:col-span-2">견본 사이트예요. 스튜디오와 예약 현황은 가상이고 사진은 AI로 만들었어요.</p> : null}
       </div>
     </footer>
   )
